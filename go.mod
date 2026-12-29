@@ -558,3 +558,5 @@ tool (
 	github.com/golangci/golangci-lint/v2/cmd/golangci-lint
 	github.com/stacklok/frizbee
 )
+
+replace github.com/dblohm7/wingoes => github.com/luka2272/wingoes-win7 v0.0.0-20261229181227-1b8f9d2959df

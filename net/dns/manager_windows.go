@@ -493,7 +493,10 @@ func (m *windowsManager) SetDNS(cfg OSConfig) error {
 	if len(cfg.MatchDomains) == 0 {
 		var resolvers []netip.Addr
 		var domains []dnsname.FQDN
-		if !m.disableLocalDNSOverrideViaNRPT() {
+		// Local Windows 7 patch: only add the catch-all NRPT rule where NRPT
+		// exists. Without the nrptDB check, setSplitDNS fails on Windows 7
+		// and SetDNS returns before the primary DNS settings are applied.
+		if m.nrptDB != nil && !m.disableLocalDNSOverrideViaNRPT() {
 			// Create a default catch-all rule to make ourselves the actual primary resolver.
 			// Without this rule, Windows 8.1 and newer devices issue parallel DNS requests to DNS servers
 			// associated with all network adapters, even when "Override local DNS" is enabled and/or

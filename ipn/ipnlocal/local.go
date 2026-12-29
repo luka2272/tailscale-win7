@@ -4062,12 +4062,29 @@ func (b *LocalBackend) WatchNotificationsAs(ctx context.Context, actor ipnauth.A
 	// TODO(marwan-at-work): streaming background logs?
 	defer b.DeleteForegroundSession(sessionID)
 
+	// Local Windows 7 patch: feed the 1.44 GUI the legacy Notify.NetMap.
+	// legacyTick stays nil (and so never fires) for every other watcher.
+	var legacyTick <-chan time.Time
+	var legacy legacyNetMapSender
+	if mask&ipn.ObsoleteNotifyInitialNetMap != 0 {
+		if !legacy.send(b, fn) {
+			return
+		}
+		t := time.NewTicker(legacyNetMapInterval)
+		defer t.Stop()
+		legacyTick = t.C
+	}
+
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case n, ok := <-ch:
 			if !ok || !fn(n) {
+				return
+			}
+		case <-legacyTick:
+			if !legacy.send(b, fn) {
 				return
 			}
 		}

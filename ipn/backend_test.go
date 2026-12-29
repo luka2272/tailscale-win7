@@ -125,9 +125,9 @@ func TestValidateNotifyWatchOpt(t *testing.T) {
 			wantErr: true,
 		},
 		{
-			name:    "obsolete-initial-netmap",
-			mask:    ObsoleteNotifyInitialNetMap,
-			wantErr: true,
+			// Local Windows 7 patch: accepted again for the 1.44 GUI.
+			name: "obsolete-initial-netmap",
+			mask: ObsoleteNotifyInitialNetMap,
 		},
 	}
 

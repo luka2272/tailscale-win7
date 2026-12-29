@@ -4,6 +4,7 @@
 package ipn
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"slices"
@@ -310,9 +311,9 @@ func ValidateNotifyWatchOpt(mask NotifyWatchOpt) error {
 	if mask&ObsoleteNotifyRateLimit != 0 {
 		return errors.New("the NotifyRateLimit IPN bus subscription bit is no longer supported")
 	}
-	if mask&ObsoleteNotifyInitialNetMap != 0 {
-		return errors.New("the NotifyInitialNetMap IPN bus subscription bit is no longer supported; seed from NotifyInitialStatus instead")
-	}
+	// Local Windows 7 patch: ObsoleteNotifyInitialNetMap is accepted again so
+	// that the 1.44 GUI can subscribe. Watchers that set it are sent the
+	// legacy Notify.NetMap; see ipn/ipnlocal/legacy_netmap.go.
 	if mask&NotifySuspendWhenBehind != 0 {
 		if mask&NotifyInitialState == 0 {
 			return errors.New("NotifySuspendWhenBehind requires NotifyInitialState")
@@ -355,6 +356,11 @@ type Notify struct {
 	// stopped sending it notifications. Nothing else arrives until the
 	// client resumes the session; see [NotifySuspendWhenBehind].
 	Suspended bool `json:",omitzero"`
+
+	// NetMap is a local Windows 7 patch: the pre-encoded JSON of the netmap
+	// in the shape that Tailscale 1.44 used for this field. It is only sent
+	// to watchers that set ObsoleteNotifyInitialNetMap (the 1.44 GUI).
+	NetMap json.RawMessage `json:",omitzero"`
 
 	LoginFinished *empty.Message // non-nil when/if the login process succeeded
 	State         *State         // if non-nil, the new or current IPN state
